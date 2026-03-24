@@ -1,0 +1,50 @@
+<!DOCTYPE html>
+<html>
+    <head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Document</title>
+</head>
+<body>
+
+<h2>Chatbot</h2>
+
+<div id="chat"></div>
+<input id="msg" placeholder="Escribe..." />
+<button onclick="send()">Enviar</button>
+
+<script>
+let user_id = localStorage.getItem("user_id");
+if (!user_id) {
+  user_id = crypto.randomUUID();
+  localStorage.setItem("user_id", user_id);
+}
+
+async function send() {
+  const input = document.getElementById("msg");
+  const chat = document.getElementById("chat");
+
+  const message = input.value;
+
+  chat.innerHTML += `<p><b>Tú:</b> ${message}</p>`;
+  input.value = "";
+
+  const res = await fetch("http://localhost:3000/chat", {
+    method: "POST",
+    headers: {
+      "Content-Type": "application/json"
+    },
+    body: JSON.stringify({
+      user_id,
+      message
+    })
+  });
+
+  const data = await res.json();
+
+  chat.innerHTML += `<p><b>Bot:</b> ${data.reply}</p>`;
+}
+</script>
+
+</body>
+</html>
